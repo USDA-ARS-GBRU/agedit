@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AgEdit — Better CRISPR predictions for agricultural genomes</title>
+  <meta name="description" content="AgEdit is a USDA-ARS community initiative building open on-target and off-target CRISPR prediction models for crops, livestock, aquaculture species and insects.">
+  <meta property="og:title" content="AgEdit — CRISPR models built for agriculture">
+  <meta property="og:description" content="A community project to build better predictive models for on-target and off-target gene editing in non-human genomes.">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#0c261c">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/fraunces-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/figtree-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script src="assets/js/main.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<!-- Conference banner: delete this block after PAG 34 -->
+<aside class="banner" aria-label="Conference announcement">
+  <p><strong>Attending PAG 34, January 8–12, 2027?</strong> Connect with us about AgEdit. <a href="mailto:Adam.Rivers@usda.gov?subject=Connecting%20about%20AgEdit%20at%20PAG%2034">Email Adam Rivers</a></p>
+</aside>
+
+<header class="nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="#top">
+      <img src="assets/favicon.svg" alt="" width="32" height="32">
+      <span>Ag<em>Edit</em></span>
+    </a>
+    <button class="nav-toggle" aria-expanded="false" aria-controls="nav-links">Menu</button>
+    <nav id="nav-links" aria-label="Main">
+      <a href="#challenge">The challenge</a>
+      <a href="#how">How it works</a>
+      <a href="#roadmap">Roadmap</a>
+      <a href="#team">Team</a>
+      <a class="btn btn-small" href="#join">Join the project</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- ================= HERO ================= -->
+  <section class="hero" id="top">
+    <div class="wrap hero-grid">
+      <div>
+        <p class="eyebrow">A USDA Agricultural Research Service initiative</p>
+        <h1>Gene editing models that know more than the <span class="underline">human</span> genome.</h1>
+        <p class="lede">AgEdit is a community project to build better predictions of on-target and off-target CRISPR editing for the plants and animals that feed us.</p>
+        <div class="actions">
+          <a class="btn" href="#join">Contribute your organism</a>
+          <a class="btn btn-ghost" href="#challenge">See why it matters</a>
+        </div>
+      </div>
+
+      <figure class="helix-figure">
+        <svg id="helix" viewBox="0 0 440 500" role="img" aria-label="Illustration of a guide RNA bound to its target site on a DNA double helix, with the cut site marked"></svg>
+        <figcaption><span class="key key-guide"></span>guide RNA <span class="key key-pam"></span>PAM <span class="key key-cut"></span>cut site</figcaption>
+      </figure>
+    </div>
+
+    <div class="wrap">
+      <ul class="organisms" aria-label="Organism groups">
+        <li><svg aria-hidden="true"><use href="#i-crop"/></svg><span>Crops</span></li>
+        <li><svg aria-hidden="true"><use href="#i-livestock"/></svg><span>Livestock</span></li>
+        <li><svg aria-hidden="true"><use href="#i-poultry"/></svg><span>Poultry</span></li>
+        <li><svg aria-hidden="true"><use href="#i-fish"/></svg><span>Aquaculture</span></li>
+        <li><svg aria-hidden="true"><use href="#i-insect"/></svg><span>Insects</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ================= CHALLENGE ================= -->
+  <section class="section" id="challenge">
+    <div class="wrap">
+      <div class="head">
+        <p class="eyebrow">The challenge</p>
+        <h2>A good guide cuts where you want, and nowhere else.</h2>
+        <p>CRISPR-Cas uses a guide RNA (gRNA) to direct an endonuclease to a target site. Guides differ widely in how efficiently they cut there, and in how often they cut somewhere similar. Explore the ways a site can resemble a target.</p>
+      </div>
+
+      <div class="explorer">
+        <div class="tabs" role="tablist" aria-label="Types of target site">
+          <button role="tab" id="tab-on" aria-controls="panel" aria-selected="true" data-case="on">On-target</button>
+          <button role="tab" id="tab-mm" aria-controls="panel" aria-selected="false" tabindex="-1" data-case="mm">Mismatches</button>
+          <button role="tab" id="tab-dna" aria-controls="panel" aria-selected="false" tabindex="-1" data-case="dna">DNA bulge</button>
+          <button role="tab" id="tab-rna" aria-controls="panel" aria-selected="false" tabindex="-1" data-case="rna">RNA bulge</button>
+        </div>
+        <div id="panel" role="tabpanel" aria-labelledby="tab-on">
+          <div class="align-scroll"><div id="alignment" class="alignment"></div></div>
+          <h3 id="case-title">On-target: the site you meant to edit</h3>
+          <p id="case-text">The guide matches the site at every position, next to a PAM the nuclease recognizes. How often this site is actually edited still varies from guide to guide. That is what on-target models predict.</p>
+        </div>
+        <p class="note">Illustrative sequences with an SpCas9-style NGG PAM, not experimental data.</p>
+      </div>
+    </div>
+
+    <div class="wrap why">
+      <h3 class="subhead">Why does editing vary between organisms?</h3>
+      <p class="why-intro">The guide sequence is only part of the story. What surrounds the target, and how the experiment is run, also matter.</p>
+      <ul class="factors">
+        <li>
+          <h4>Chromatin accessibility</h4>
+          <p>DNA is packaged with proteins, and tightly packed regions are generally harder to edit. In Arabidopsis, identical target sites in different places differed by up to 250-fold in mutation frequency, linked to chromatin state and DNA methylation.<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup> Tomato cells also edit accessible chromatin more efficiently.<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup></p>
+        </li>
+        <li>
+          <h4>Temperature</h4>
+          <p>The widely used SpCas9 enzyme cuts more actively at 37&nbsp;°C than at 22&nbsp;°C. Heat treatment raised mutation rates in Arabidopsis and citrus.<sup><a href="#ref-3" aria-label="Reference 3">3</a></sup> Crops, fish, insects, poultry and mammals are edited under very different temperatures.</p>
+        </li>
+        <li>
+          <h4>Delivery and expression</h4>
+          <p>The best on-target model depends on whether the guide is expressed in the cell from a U6 promoter or made beforehand in a test tube. Agreement between predictions and measurements was especially variable in zebrafish.<sup><a href="#ref-4" aria-label="Reference 4">4</a></sup></p>
+        </li>
+        <li>
+          <h4>The genome itself</h4>
+          <p>Each genome contains its own set of look-alike sites, so a guide's off-target candidates change with the species. Duplicated and polyploid genomes, such as wheat's, can carry several near-identical copies of a gene.</p>
+        </li>
+      </ul>
+      <p class="evidence"><strong>What this means in practice:</strong> in a large tomato dataset, widely used human-trained models failed to accurately rank guide performance.<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup></p>
+      <ol class="refs">
+        <li id="ref-1">Weiss T, et al. (2022) Epigenetic features drastically impact CRISPR–Cas9 efficacy in plants. <em>Plant Physiology</em>. <a href="https://doi.org/10.1093/plphys/kiac285">doi:10.1093/plphys/kiac285</a></li>
+        <li id="ref-2">Cucuy A, et al. (2026) Features affecting Cas9-induced editing efficiency and patterns in tomato: evidence from a large CRISPR dataset. <em>The Plant Journal</em>. <a href="https://doi.org/10.1111/tpj.70809">doi:10.1111/tpj.70809</a></li>
+        <li id="ref-3">LeBlanc C, et al. (2018) Increased efficiency of targeted mutagenesis by CRISPR/Cas9 in plants using heat stress. <em>The Plant Journal</em>. <a href="https://doi.org/10.1111/tpj.13782">doi:10.1111/tpj.13782</a></li>
+        <li id="ref-4">Haeussler M, et al. (2016) Evaluation of off-target and on-target scoring algorithms and integration into the guide RNA selection tool CRISPOR. <em>Genome Biology</em>. <a href="https://doi.org/10.1186/s13059-016-1012-2">doi:10.1186/s13059-016-1012-2</a></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ================= GAP ================= -->
+  <section class="section section-dark">
+    <div class="wrap gap-grid">
+      <div class="head">
+        <p class="eyebrow">The gap</p>
+        <h2>Nearly every model learned from human data.</h2>
+        <p>Many tools predict editing efficiency and specificity, but nearly all are trained on human datasets. They generalize poorly to agriculturally relevant plants and animals.</p>
+        <p>Closing that gap takes measurements from the organisms themselves, collected the same way across many labs. No single lab can cover them all.</p>
+      </div>
+      <div class="compare">
+        <div class="compare-card">
+          <p class="compare-label">Today</p>
+          <svg viewBox="0 0 320 130" role="img" aria-label="Today: data from human cells trains a model that is then applied to crops and animals">
+            <g class="node node-strong"><rect x="4" y="44" width="86" height="42" rx="10"/><text x="47" y="70">Human</text></g>
+            <path class="flow" d="M90 65H126"/>
+            <g class="node"><rect x="126" y="44" width="72" height="42" rx="10"/><text x="162" y="70">Model</text></g>
+            <path class="flow flow-weak" d="M198 65C222 65 218 21 244 21M198 65H244M198 65C222 65 218 109 244 109"/>
+            <g class="node node-weak"><rect x="244" y="4" width="72" height="34" rx="8"/><text x="280" y="26">Maize?</text><rect x="244" y="48" width="72" height="34" rx="8"/><text x="280" y="70">Cattle?</text><rect x="244" y="92" width="72" height="34" rx="8"/><text x="280" y="114">Trout?</text></g>
+          </svg>
+        </div>
+        <div class="compare-card compare-new">
+          <p class="compare-label">With AgEdit</p>
+          <svg viewBox="0 0 320 130" role="img" aria-label="With AgEdit: each organism's own data trains a model for that organism">
+            <g class="node node-strong"><rect x="4" y="4" width="86" height="34" rx="8"/><text x="47" y="26">Maize</text><rect x="4" y="48" width="86" height="34" rx="8"/><text x="47" y="70">Cattle</text><rect x="4" y="92" width="86" height="34" rx="8"/><text x="47" y="114">Trout</text></g>
+            <path class="flow" d="M90 21H230M90 65H230M90 109H230"/>
+            <g class="node node-model"><rect x="230" y="4" width="86" height="34" rx="8"/><text x="273" y="26">Model</text><rect x="230" y="48" width="86" height="34" rx="8"/><text x="273" y="70">Model</text><rect x="230" y="92" width="86" height="34" rx="8"/><text x="273" y="114">Model</text></g>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= HOW ================= -->
+  <section class="section" id="how">
+    <div class="wrap">
+      <div class="head">
+        <p class="eyebrow">How it works</p>
+        <h2>You run the assay. We build the model.</h2>
+        <p>Participating labs get a ready-to-run kit of protocols and guides. We handle the computation and return a model for your species to the whole community.</p>
+      </div>
+      <ol class="steps">
+        <li class="you"><span class="who">Your lab</span><h3>Join</h3><p>Tell us your organism and the cells or tissues you can edit.</p></li>
+        <li class="us"><span class="who">AgEdit</span><h3>Send the kit</h3><p>You receive standardized protocols and guide libraries.</p></li>
+        <li class="you"><span class="who">Your lab</span><h3>Run the assay</h3><p>Edit in your system and generate sequencing data.</p></li>
+        <li class="us"><span class="who">AgEdit</span><h3>Process &amp; train</h3><p>We process the reads and train a species-specific model.</p></li>
+        <li class="both"><span class="who">Everyone</span><h3>Share &amp; credit</h3><p>The model joins the public library. You co-author the consortium paper.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ================= ROADMAP ================= -->
+  <section class="section section-tint" id="roadmap">
+    <div class="wrap">
+      <div class="head">
+        <p class="eyebrow">Roadmap</p>
+        <h2>Three phases, from bench to software.</h2>
+      </div>
+      <ol class="phases">
+        <li class="phase active">
+          <p class="status">Underway</p>
+          <p class="num">Phase 1</p>
+          <h3>Validate the protocols</h3>
+          <p>We are validating standardized wet-lab protocols in two very different systems. Validated protocols will be released on protocols.io.</p>
+          <ul class="chips"><li>Chicken cell lines</li><li>Maize</li></ul>
+        </li>
+        <li class="phase">
+          <p class="status">Planned</p>
+          <p class="num">Phase 2</p>
+          <h3>Release reproducible workflows</h3>
+          <p>Pipelines that turn experimental editing readouts into standardized formats for training established models.</p>
+          <ul class="chips"><li>On-target</li><li>Bulge-aware off-target</li></ul>
+        </li>
+        <li class="phase">
+          <p class="status">Planned</p>
+          <p class="num">Phase 3</p>
+          <h3>Open the model library</h3>
+          <p>An open model standard, a curated model repository, and a lightweight Python package for unified on-target and off-target scoring across multiple organisms.</p>
+          <ul class="chips"><li>Python</li><li>On- and off-target</li><li>Multiple organisms</li></ul>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ================= JOIN ================= -->
+  <section class="section section-dark" id="join">
+    <div class="wrap">
+      <div class="head">
+        <p class="eyebrow">Call for collaborators</p>
+        <h2>Bring your organism.</h2>
+        <p>We are actively recruiting laboratories with genome editing experience in agricultural plants, livestock, aquaculture or insects.</p>
+      </div>
+      <div class="join-grid">
+        <div class="card">
+          <h3>What you bring</h3>
+          <ul class="ticks">
+            <li>Genome editing experience in an agricultural species</li>
+            <li>Cells or tissues you can edit</li>
+            <li>Bench time to run the standardized assays</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>What you get</h3>
+          <ul class="ticks">
+            <li>Standardized protocols and guide libraries</li>
+            <li>Processing of your sequencing data</li>
+            <li>A species-specific model in the public library</li>
+            <li>Co-authorship on the AgEdit consortium paper</li>
+          </ul>
+        </div>
+        <div class="card card-cta">
+          <h3>Start the conversation</h3>
+          <p>Pick your area and we'll start an email for you.</p>
+          <label for="area">I work with</label>
+          <select id="area">
+            <option value="plants">Agricultural plants</option>
+            <option value="livestock">Livestock or poultry</option>
+            <option value="aquaculture">Aquaculture species</option>
+            <option value="insects">Insects</option>
+            <option value="software">Software or modeling</option>
+          </select>
+          <a id="mail" class="btn" href="mailto:Adam.Rivers@usda.gov?subject=Joining%20AgEdit">Email Adam Rivers</a>
+          <p class="fine">Adam.Rivers@usda.gov</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= OPEN ================= -->
+  <section class="section">
+    <div class="wrap open-grid">
+      <div class="head">
+        <p class="eyebrow">Open by default</p>
+        <h2>Public data, public code, public models.</h2>
+        <p>All data, code and trained machine-learning models will be made publicly available under a CC0 public domain dedication.</p>
+        <p>Validated wet-lab protocols will be released on protocols.io.</p>
+        <p><a class="link" href="https://github.com/USDA-ARS-GBRU/agedit">Follow the project on GitHub →</a></p>
+      </div>
+      <div class="faq">
+        <details>
+          <summary>Can I use the scoring software today?</summary>
+          <p>Not yet. Phase 1, validating the wet-lab protocols, is underway. The Python inference package and model repository arrive in Phase 3.</p>
+        </details>
+        <details>
+          <summary>How will it work with my design tool?</summary>
+          <p>The goal is to score the output of any CRISPR design tool, with a developer API so new tools can build scoring in.</p>
+        </details>
+        <details>
+          <summary>Will I get credit for my data?</summary>
+          <p>Yes. Teams that contribute the experimental data used to develop organism-specific models are offered authorship.</p>
+        </details>
+        <details>
+          <summary>Can I contribute code instead?</summary>
+          <p>Yes. <a href="mailto:Adam.Rivers@usda.gov?subject=Contributing%20code%20to%20AgEdit">Contact us</a> about contributing to the software or modeling work.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= TEAM ================= -->
+  <section class="section section-tint" id="team">
+    <div class="wrap">
+      <div class="head">
+        <p class="eyebrow">Who we are</p>
+        <h2>Steering committee</h2>
+      </div>
+      <ul class="team">
+        <li><span class="avatar" aria-hidden="true">PC</span><h3>Paula Chen</h3><p>Research Molecular Biologist, USDA-ARS</p><a href="mailto:Paula.Chen@usda.gov">Paula.Chen@usda.gov</a></li>
+        <li><span class="avatar" aria-hidden="true">JW</span><h3>Jacob Washburn</h3><p>Research Geneticist, USDA-ARS</p><a href="mailto:Jacob.Washburn@usda.gov">Jacob.Washburn@usda.gov</a></li>
+        <li><span class="avatar" aria-hidden="true">NB</span><h3>Norman Best</h3><p>Research Geneticist, USDA-ARS</p><a href="mailto:Norman.Best@usda.gov">Norman.Best@usda.gov</a></li>
+        <li><span class="avatar" aria-hidden="true">DK</span><h3>Dave Kang</h3><p>Research Molecular Biologist, USDA-ARS</p><a href="mailto:Dave.Kang@usda.gov">Dave.Kang@usda.gov</a></li>
+        <li><span class="avatar" aria-hidden="true">BR</span><h3>Bethany Redel</h3><p>Research Physiologist, USDA-ARS</p><a href="mailto:Bethany.Redel@usda.gov">Bethany.Redel@usda.gov</a></li>
+        <li><span class="avatar" aria-hidden="true">AR</span><h3>Adam Rivers</h3><p>Computational Biologist, USDA-ARS</p><a href="mailto:Adam.Rivers@usda.gov">Adam.Rivers@usda.gov</a></li>
+      </ul>
+      <h2 class="subhead">Project postdoc</h2>
+      <ul class="team">
+        <li><span class="avatar" aria-hidden="true">KA</span><h3>Kirtley Amos</h3><p>Postdoctoral Researcher</p><a href="mailto:B.amos@usda.gov">B.amos@usda.gov</a></li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<div class="identity">
+  <div class="wrap">
+    <a class="lockup" href="https://www.ars.usda.gov/"><img src="assets/logos/ars-color-lockup.png" width="927" height="119" alt="USDA Agricultural Research Service, U.S. Department of Agriculture"></a>
+    <img class="signature" src="assets/logos/ARSLOGO-GREEN.png" width="214" height="149" alt="ARS">
+  </div>
+</div>
+
+<footer class="footer">
+  <div class="wrap">
+    <p><strong>AgEdit</strong> · Agricultural Gene Editing Efficiency Tools</p>
+    <p>A USDA Agricultural Research Service initiative · <a href="https://github.com/USDA-ARS-GBRU/agedit">GitHub</a></p>
+  </div>
+</footer>
+
+<!-- Original line icons -->
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+  <symbol id="i-crop" viewBox="0 0 48 48"><path d="M24 4c6 4 8 11 8 18s-3 14-8 14-8-7-8-14S18 8 24 4ZM24 9v25M17 17h14M16 24h16M18 31h12M24 36v9M24 44C14 43 8 34 8 24c8 3 13 9 16 20Zm0 0c10-1 16-10 16-20-8 3-13 9-16 20Z"/></symbol>
+  <symbol id="i-livestock" viewBox="0 0 48 48"><path d="M15 14h18l-3 20a6 6 0 0 1-12 0ZM15 15C9 15 6 11 7 6c2 4 5 5 10 5m16 4c6 0 9-4 8-9-2 4-5 5-10 5M16 20C11 17 6 18 4 22c4 3 9 3 13 0m15-2c5-3 10-2 12 2-4 3-9 3-13 0M17 34c0-9 14-9 14 0s-14 9-14 0ZM21 34h.1M27 34h.1M20 22h.1M28 22h.1"/></symbol>
+  <symbol id="i-poultry" viewBox="0 0 48 48"><path d="M8 17c8 1 10 8 16 8 4 0 4-4 4-9a7 7 0 0 1 12-4l5 4-5 3c0 13-6 20-16 20S8 31 8 17ZM30 8c0-4 4-4 4-1 1-3 6-2 4 3M34 15h.1M39 21c0 5-4 4-3 0M20 39v6m-4 0h8m5-7v7m-4 0h8M16 27c2 5 8 6 12 3"/></symbol>
+  <symbol id="i-fish" viewBox="0 0 48 48"><path d="M4 24c7-10 16-13 24-9 4 2 7 5 9 9-2 4-5 7-9 9-8 4-17 1-24-9ZM37 24l8-9v18ZM28 16c-4 5-4 11 0 16M12 22h.1M18 13c4-5 9-5 12-2M20 35c3 4 7 4 10 2"/></symbol>
+  <symbol id="i-insect" viewBox="0 0 48 48"><path d="M17 27c0-10 14-10 14 0s-4 17-7 17-7-7-7-17ZM18 29h12M19 36h10M20 17a4.500 4.500 0 1 1 8 0M21 10l-5-6m11 6 5-6M18 22C9 8 1 14 5 21s9 8 13 5m12-4c9-14 17-8 13-1s-9 8-13 5"/></symbol>
+</svg>
+</body>
+</html>
