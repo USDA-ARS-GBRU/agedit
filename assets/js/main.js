@@ -9,6 +9,9 @@ const setMenu = open => {
 };
 toggle.addEventListener('click', () => setMenu(!links.classList.contains('open')));
 links.addEventListener('click', e => { if (e.target.closest('a')) setMenu(false); });
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && links.classList.contains('open')) { setMenu(false); toggle.focus(); }
+});
 
 /* ---------- hero double helix ---------- */
 (() => {
@@ -70,21 +73,30 @@ links.addEventListener('click', e => { if (e.target.closest('a')) setMenu(false)
   };
 
   draw(.6);
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-  let visible = true, last = null, phase = .6;
+  // Motion can be paused (WCAG 2.2.2) and starts paused if the visitor prefers reduced motion.
+  const button = document.getElementById('helix-toggle');
+  let playing = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let visible = true, request = null, last = null, phase = .6;
   const frame = now => {
     if (last !== null) phase += (now - last) * .00035;
     last = now;
     draw(phase);
-    if (visible) requestAnimationFrame(frame); else last = null;
+    request = requestAnimationFrame(frame);
   };
-  new IntersectionObserver(([entry]) => {
-    const was = visible;
-    visible = entry.isIntersecting;
-    if (visible && !was) requestAnimationFrame(frame);
-  }).observe(svg);
-  requestAnimationFrame(frame);
+  const update = () => {
+    button.textContent = playing ? 'Pause animation' : 'Play animation';
+    if (playing && visible) {
+      if (request === null) request = requestAnimationFrame(frame);
+    } else if (request !== null) {
+      cancelAnimationFrame(request);
+      request = last = null;
+    }
+  };
+  button.hidden = false;
+  button.addEventListener('click', () => { playing = !playing; update(); });
+  new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; update(); }).observe(svg);
+  update();
 })();
 
 /* ---------- target-site explorer ---------- */
@@ -128,13 +140,23 @@ links.addEventListener('click', e => { if (e.target.closest('a')) setMenu(false)
     box.appendChild(el);
   };
 
+  const differences = (guide, site) => {
+    const found = [...guide].flatMap((g, i) => {
+      const d = site[i];
+      if (g === '-') return [`extra DNA base ${d} at column ${i + 1}`];
+      if (d === '-') return [`extra RNA base ${g} at column ${i + 1}`];
+      return g.replace('U', 'T') === d ? [] : [`mismatch at column ${i + 1}, ${g} against ${d}`];
+    });
+    return found.length ? `Differences: ${found.join('; ')}.` : 'Every position matches.';
+  };
+
   const render = key => {
     const { guide, site, title, text } = CASES[key];
     const n = guide.length;
     box.textContent = '';
     box.style.setProperty('--cols', site.length);
     box.setAttribute('role', 'img');
-    box.setAttribute('aria-label', `${title}. Guide RNA ${guide}. DNA site ${site.slice(0, n)}, PAM ${site.slice(n)}.`);
+    box.setAttribute('aria-label', `${title}. Guide RNA ${guide}. DNA site ${site.slice(0, n)}, PAM ${site.slice(n)}. ${differences(guide, site)}`);
     cell('label', 'Guide RNA', 1, 1);
     cell('label', 'DNA site', 1, 3);
     [...site].forEach((d, i) => {
