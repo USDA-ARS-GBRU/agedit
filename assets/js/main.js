@@ -132,7 +132,7 @@ document.addEventListener('keydown', e => {
 
   const box = document.getElementById('alignment');
   const panel = document.getElementById('panel');
-  const cell = (cls, text, col, row, span = 1) => {
+  const cell = (box, cls, text, col, row, span = 1) => {
     const el = document.createElement('div');
     el.className = cls;
     el.textContent = text;
@@ -150,32 +150,53 @@ document.addEventListener('keydown', e => {
     return found.length ? `Differences: ${found.join('; ')}.` : 'Every position matches.';
   };
 
-  const render = key => {
+  const drawAlignment = (box, key) => {
     const { guide, site, title, text } = CASES[key];
     const n = guide.length;
     box.textContent = '';
     box.style.setProperty('--cols', site.length);
     box.setAttribute('role', 'img');
     box.setAttribute('aria-label', `${title}. Guide RNA ${guide}. DNA site ${site.slice(0, n)}, PAM ${site.slice(n)}. ${differences(guide, site)}`);
-    cell('label', 'Guide RNA', 1, 1);
-    cell('label', 'DNA site', 1, 3);
+    cell(box, 'label', 'Guide RNA', 1, 1);
+    cell(box, 'label', 'DNA site', 1, 3);
     [...site].forEach((d, i) => {
       const col = i + 2;
-      if (i >= n) { cell('base pam', d, col, 3); return; }
+      if (i >= n) { cell(box, 'base pam', d, col, 3); return; }
       const g = guide[i];
       const gap = g === '-' || d === '-';
       const match = !gap && g.replace('U', 'T') === d;
-      cell(`base ${g === '-' ? 'bulge' : d === '-' ? 'bulge' : 'guide'}`, g, col, 1);
-      cell('pair', match ? '|' : '', col, 2);
-      cell(`base ${gap ? 'bulge' : match ? '' : 'diff'}`, d, col, 3);
+      cell(box, `base ${g === '-' ? 'bulge' : d === '-' ? 'bulge' : 'guide'}`, g, col, 1);
+      cell(box, 'pair', match ? '|' : '', col, 2);
+      cell(box, `base ${gap ? 'bulge' : match ? '' : 'diff'}`, d, col, 3);
     });
     // The roughly 10 bases next to the PAM form the seed region.
-    cell('region', 'PAM-distal', 2, 4, n - 10);
-    cell('region', 'Seed region (approx.)', n - 8, 4, 10);
-    cell('region', 'PAM', n + 2, 4, 3);
-    document.getElementById('case-title').textContent = title;
-    document.getElementById('case-text').textContent = text;
+    cell(box, 'region', 'PAM-distal', 2, 4, n - 10);
+    cell(box, 'region', 'Seed region (approx.)', n - 8, 4, 10);
+    cell(box, 'region', 'PAM', n + 2, 4, 3);
   };
+
+  const render = key => {
+    drawAlignment(box, key);
+    document.getElementById('case-title').textContent = CASES[key].title;
+    document.getElementById('case-text').textContent = CASES[key].text;
+  };
+
+  // Paper has no tabs, so build a copy of every case that only the print stylesheet shows.
+  const printed = document.createElement('div');
+  printed.className = 'print-cases';
+  Object.entries(CASES).forEach(([key, { title, text }]) => {
+    const item = document.createElement('div');
+    const heading = document.createElement('h3');
+    const alignment = document.createElement('div');
+    const description = document.createElement('p');
+    heading.textContent = title;
+    alignment.className = 'alignment';
+    description.textContent = text;
+    drawAlignment(alignment, key);
+    item.append(heading, alignment, description);
+    printed.appendChild(item);
+  });
+  panel.after(printed);
 
   const tabs = [...document.querySelectorAll('[role="tab"]')];
   const select = tab => {
@@ -212,3 +233,11 @@ document.addEventListener('keydown', e => {
   area.addEventListener('change', update);
   update();
 })();
+
+/* ---------- printing: expand the FAQ, then put it back ---------- */
+let openedForPrint = [];
+addEventListener('beforeprint', () => {
+  openedForPrint = [...document.querySelectorAll('details:not([open])')];
+  openedForPrint.forEach(d => { d.open = true; });
+});
+addEventListener('afterprint', () => openedForPrint.forEach(d => { d.open = false; }));
